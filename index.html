@@ -69,6 +69,44 @@ document.getElementById('description').textContent=description;
 document.getElementById('details').style.display='block';
 document.getElementById('details').scrollIntoView({behavior:'smooth'});
 }
+</script> 
+  
+<div id="ultron-chat" style="position:fixed;right:15px;bottom:15px;z-index:9999;background:#101a2d;color:white;padding:15px;border-radius:15px;width:280px;font-family:Arial">
+  <h3>🤖 AKA ULTRON AI</h3>
+  <div id="ultron-reply" style="height:150px;overflow:auto;background:#080d19;padding:10px;border-radius:8px;margin-bottom:10px">Welcome Commander! Ask me anything.</div>
+  <input id="ultron-message" placeholder="Type your message..." style="width:95%;padding:9px;border-radius:7px">
+  <button onclick="sendUltronMessage()" style="margin-top:8px;padding:10px;width:100%;background:#1687ff;color:white;border:0;border-radius:7px">Send</button>
+</div>
+<script>
+async function sendUltronMessage() {
+  const input = document.getElementById("ultron-message");
+  const reply = document.getElementById("ultron-reply");
+  const message = input.value.trim();
+  if (!message) return;
+
+  reply.innerHTML += "<p><b>You:</b> " + message.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + "</p>";
+  input.value = "";
+  reply.innerHTML += "<p>ULTRON is thinking...</p>";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message})
+    });
+    const data = await response.json();
+    reply.lastElementChild.remove();
+    reply.innerHTML += "<p><b>ULTRON:</b> " +
+      (data.reply || data.error || "No response").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) +
+      "</p>";
+  } catch (error) {
+    reply.lastElementChild.remove();
+    reply.innerHTML += "<p>Connection error. Please try again.</p>";
+  }
+  reply.scrollTop = reply.scrollHeight;
+}
 </script>
+</body>
+
 </body>
 </html>
